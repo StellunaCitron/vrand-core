@@ -1,0 +1,22 @@
+[package]
+name = "vrand-core"
+version = "0.10.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "rand_core"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+[lints.rust]
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+
+[package.metadata.verus]
+verify = true
+
+[dependencies]
+vstd = { version = "0.0.0-2026-12-13-1030", default-features = false }

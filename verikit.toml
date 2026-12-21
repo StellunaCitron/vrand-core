@@ -1,0 +1,8 @@
+name = "vrand-core"
+upstream_crate = "rand_core"
+upstream_version = "0.10.1"
+
+[stats]
+unplanned = []
+
+[tcb]
