@@ -1,8 +1,19 @@
 {
   "errors": 0,
-  "modules": [],
-  "rlimit": 0,
-  "smt_run_ms": 0,
-  "verified": 0,
-  "wall_ms": 0
+  "modules": [
+    {
+      "module": "utils",
+      "ms": 6,
+      "rlimit": 27489
+    },
+    {
+      "module": "<root>",
+      "ms": 0,
+      "rlimit": 0
+    }
+  ],
+  "rlimit": 27489,
+  "smt_run_ms": 6,
+  "verified": 2,
+  "wall_ms": 745
 }

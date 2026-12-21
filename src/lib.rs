@@ -8,6 +8,8 @@
     html_favicon_url = "https://www.rust-lang.org/favicon.ico"
 )]
 
+use vstd::prelude::*;
+
 use core::ops::DerefMut;
 
 pub use core::convert::Infallible;
@@ -186,6 +188,7 @@ impl<R> CryptoRng for R where R: TryCryptoRng<Error = Infallible> + ?Sized {}
 /// - [`Eq`] and [`PartialEq`] could be implemented, but are probably not useful.
 ///
 /// [`rand::RngExt`]: https://docs.rs/rand/latest/rand/trait.RngExt.html
+#[verus_verify]
 pub trait TryRng {
     /// The type returned in the event of a RNG error.
     ///
@@ -193,12 +196,38 @@ pub trait TryRng {
     type Error: core::error::Error;
 
     /// Return the next random `u32`.
+    #[verus_spec(res =>
+        requires
+            try_next_u32_requires(old(self)),
+        ensures
+            try_next_u32_ensures(old(self), final(self), res),
+    )]
     fn try_next_u32(&mut self) -> Result<u32, Self::Error>;
     /// Return the next random `u64`.
     fn try_next_u64(&mut self) -> Result<u64, Self::Error>;
     /// Fill `dst` entirely with random data.
     fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error>;
 }
+
+verus! {
+
+#[cfg(verus_keep_ghost)]
+#[verifier::external_trait_specification]
+trait ExError: core::fmt::Debug + core::fmt::Display {
+    type ExternalTraitSpecificationFor: core::error::Error;
+}
+
+/// Abstract precondition for [`TryRng::try_next_u32`].
+pub uninterp spec fn try_next_u32_requires<R: ?Sized>(rng: &R) -> bool;
+
+/// Abstract postcondition relating the pre-state, post-state, and result of [`TryRng::try_next_u32`].
+pub uninterp spec fn try_next_u32_ensures<R: ?Sized, E>(
+    old_rng: &R,
+    new_rng: &R,
+    res: Result<u32, E>,
+) -> bool;
+
+} // verus!
 
 impl<R: DerefMut> TryRng for R
 where

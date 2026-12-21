@@ -18,16 +18,16 @@
     "lib.rs": {
       "budget": 30,
       "mainline_apis": 0,
-      "proof_all": 0,
-      "proof_to_exec_ratio": 0.0,
-      "rust_mode": 107,
-      "spec_all": 0,
+      "proof_all": 6,
+      "proof_to_exec_ratio": 4.0,
+      "rust_mode": 115,
+      "spec_all": 6,
       "trusted": 0,
       "unplanned": 0,
-      "unverified": 30,
+      "unverified": 27,
       "verified_apis": 0,
-      "verified_exec": 0,
-      "verified_pct": 0.0
+      "verified_exec": 3,
+      "verified_pct": 10.0
     },
     "seedable_rng.rs": {
       "budget": 45,
@@ -60,16 +60,16 @@
     "utils.rs": {
       "budget": 37,
       "mainline_apis": 4,
-      "proof_all": 0,
-      "proof_to_exec_ratio": 0.0,
-      "rust_mode": 47,
-      "spec_all": 0,
+      "proof_all": 13,
+      "proof_to_exec_ratio": 8.6,
+      "rust_mode": 50,
+      "spec_all": 30,
       "trusted": 0,
       "unplanned": 0,
-      "unverified": 37,
-      "verified_apis": 0,
-      "verified_exec": 0,
-      "verified_pct": 0.0
+      "unverified": 32,
+      "verified_apis": 1,
+      "verified_exec": 5,
+      "verified_pct": 13.51
     },
     "word.rs": {
       "budget": 28,
@@ -86,19 +86,19 @@
       "verified_pct": 0.0
     }
   },
-  "sha": null,
+  "sha": "562c3189dea6616238c08c3bc1dbe51536c8fa24",
   "totals": {
     "budget": 278,
     "mainline_apis": 13,
-    "proof_all": 0,
-    "proof_to_exec_ratio": 0.0,
-    "rust_mode": 484,
-    "spec_all": 0,
+    "proof_all": 19,
+    "proof_to_exec_ratio": 6.875,
+    "rust_mode": 495,
+    "spec_all": 36,
     "trusted": 0,
     "unplanned": 0,
-    "unverified": 278,
-    "verified_apis": 0,
-    "verified_exec": 0,
-    "verified_pct": 0.0
+    "unverified": 270,
+    "verified_apis": 1,
+    "verified_exec": 8,
+    "verified_pct": 2.88
   }
 }

@@ -88,15 +88,70 @@
 //! # assert_eq!(buf, [154, 23, 43, 68, 75]);
 //! ```
 
+use vstd::prelude::*;
+
 use crate::TryRng;
 pub use crate::word::Word;
 
+verus! {
+
+/// Little-endian composition of two `u32` words into a `u64` (`lo` in bits `0..32`, `hi` in bits `32..64`).
+pub open spec fn pack_le_u32s(lo: u32, hi: u32) -> u64 {
+    ((hi as u64) << 32u64) | (lo as u64)
+}
+
+/// Postcondition for [`next_u64_via_u32`]: either both `try_next_u32` calls succeed and their
+/// outputs are composed in little-endian order, or the first or second call returns an error.
+pub open spec fn next_u64_via_u32_ensures<R: TryRng + ?Sized>(
+    old_rng: &R,
+    new_rng: &R,
+    res: Result<u64, R::Error>,
+) -> bool {
+    match res {
+        Ok(v) => exists|mid: &R, x: u32, y: u32|
+            #[trigger] crate::try_next_u32_ensures::<R, R::Error>(old_rng, mid, Ok(x))
+                && #[trigger] crate::try_next_u32_ensures::<R, R::Error>(mid, new_rng, Ok(y))
+                && v == pack_le_u32s(x, y)
+                && (v as u32) == x
+                && ((v >> 32u64) as u32) == y,
+        Err(e) => crate::try_next_u32_ensures::<R, R::Error>(old_rng, new_rng, Err(e))
+            || exists|mid: &R, x: u32|
+                #[trigger] crate::try_next_u32_ensures::<R, R::Error>(old_rng, mid, Ok(x))
+                    && #[trigger] crate::try_next_u32_ensures::<R, R::Error>(mid, new_rng, Err(e)),
+    }
+}
+
+} // verus!
+
 /// Generate a `u64` using `next_u32`, little-endian order.
+#[verus_verify]
+#[verus_spec(res =>
+    requires
+        crate::try_next_u32_requires(old(rng)),
+        forall|mid: &R, x: u32|
+            #[trigger] crate::try_next_u32_ensures::<R, R::Error>(old(rng), mid, Ok(x))
+                ==> crate::try_next_u32_requires(mid),
+    ensures
+        next_u64_via_u32_ensures(old(rng), final(rng), res),
+)]
 #[inline]
 pub fn next_u64_via_u32<R: TryRng + ?Sized>(rng: &mut R) -> Result<u64, R::Error> {
     // Use LE; we explicitly generate one value before the next.
     let x = u64::from(rng.try_next_u32()?);
     let y = u64::from(rng.try_next_u32()?);
+    proof! {
+        let lo = x as u32;
+        let hi = y as u32;
+        assert(
+            ((y << 32u64) | x) == pack_le_u32s(lo, hi)
+                && ((((y << 32u64) | x) as u32) == lo)
+                && (((((y << 32u64) | x) >> 32u64) as u32) == hi)
+        ) by (bit_vector)
+            requires
+                x == lo as u64,
+                y == hi as u64,
+        ;
+    }
     Ok((y << 32) | x)
 }
 
